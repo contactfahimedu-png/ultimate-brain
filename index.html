@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAHIM BRAIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e9edff;--soft:#98a3cc;--blue:#55c8ff;--violet:#a084ff;--amber:#ffc978;--line:#93a8ff29;--a:var(--blue)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.6 Sora,"Hind Siliguri",system-ui,sans-serif;background:radial-gradient(800px 500px at 65% 0,#17225c,transparent),radial-gradient(600px 500px at 0 100%,#1d1147,transparent),#02030a fixed}
+h1,h2,h3,p{margin:0 0 .6rem}h1{font-weight:300;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-.03em}h2{font-size:1rem;font-weight:500}
+input,textarea,select,button{font:inherit;color:inherit;background:#0a0e24cc;border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;max-width:100%}
+button{cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}button:hover{border-color:var(--a);box-shadow:0 0 18px -6px var(--a)}button:active{transform:scale(.96)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+textarea,.full{width:100%;margin-bottom:.6rem}
+#app{display:grid;grid-template-columns:auto minmax(0,1fr) 17rem;gap:1rem;padding:1rem}
+nav,aside{position:sticky;top:1rem;height:calc(100vh - 2rem);overflow:auto}
+nav{width:13rem;transition:width .3s}nav button{display:flex;gap:.7rem;width:100%;border-color:transparent;background:none;text-align:left;white-space:nowrap;overflow:hidden}
+nav button[aria-current]{background:linear-gradient(90deg,#2b3a8a99,transparent);border-color:var(--line)}
+nav.mini{width:4rem}nav.mini span{display:none}
+.panel,aside,nav{background:linear-gradient(155deg,#151c46b3,#080b1eb3);border:1px solid var(--line);border-radius:20px;padding:1rem;backdrop-filter:blur(16px)}
+nav{padding:.5rem}
+header{display:flex;gap:.6rem;margin-bottom:1rem}header input{flex:1;min-width:0}
+.view{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));align-items:start}
+.hero{position:relative;height:min(58vh,460px);margin-bottom:1rem}canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hero p{position:absolute;inset:auto 0 0;text-align:center;color:var(--amber);max-height:5em;overflow:auto}
+.big{font-size:2.4rem;font-weight:300;color:var(--a)}
+ul{list-style:none;margin:0;padding:0;max-height:26rem;overflow:auto}
+li{border-left:2px solid var(--a);background:#090d22b3;border-radius:4px 12px 12px 4px;padding:.55rem .8rem;margin:.45rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+li button{margin:.3rem .4rem 0 0;padding:.2rem .6rem;font-size:.8rem}small{display:block;color:var(--soft)}a{color:var(--blue)}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere}
+#answer.busy{color:var(--violet);animation:pulse 1.2s infinite alternate}@keyframes pulse{to{opacity:.35}}
+#preview{width:100%;height:55vh;background:#fff;border:0;border-radius:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:.6rem}.cal button{padding:.5rem 0}.cal .has{border-color:var(--amber);color:var(--amber)}
+dialog{color:inherit;background:#0a0e26f2;border:1px solid var(--violet);border-radius:18px;width:min(32rem,94vw);box-shadow:0 30px 80px #000}dialog::backdrop{background:#02030acc;backdrop-filter:blur(4px)}
+#login{max-width:22rem;margin:18vh auto}
+#msg{position:fixed;bottom:5rem;right:1rem;background:#1a2260;border-radius:12px;padding:.5rem 1rem;z-index:5}#msg:empty{display:none}
+@media(max-width:1100px){#app{grid-template-columns:auto minmax(0,1fr)}aside{grid-column:2;position:static;height:auto}}
+@media(max-width:700px){#app{display:block;padding:.7rem .7rem 6rem}nav,nav.mini{position:fixed;inset:auto .5rem calc(.5rem + env(safe-area-inset-bottom));width:auto;height:auto;display:flex;overflow-x:auto;z-index:4}nav button{width:auto;flex:none}nav span,nav.mini span{display:inline;font-size:.8rem}#fold{display:none}aside{margin-top:1rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<p id="msg" role="status"></p>
+<form id="login" class="panel" hidden><h1>FAHIM BRAIN</h1><input id="email" class="full" type="email" placeholder="Email" aria-label="Email" required><input id="pass" class="full" type="password" placeholder="Password" aria-label="Password" required><button class="full">Wake up my brain</button></form>
+<div id="app" hidden>
+<nav id="nav" aria-label="Main"><button id="fold" aria-label="Collapse sidebar">☰<span>FAHIM BRAIN</span></button></nav>
+<main>
+<header><input id="q" type="search" placeholder="Search everything" aria-label="Search everything"><button id="cmd">⌘ K</button><button id="out">Log out</button></header>
+<h1 id="title"></h1>
+<div id="view"></div>
+<form id="chat" class="panel" hidden><h2>Ask your brain</h2><textarea id="prompt" rows="3" placeholder="Ask a question or describe something to make" aria-label="Prompt" required></textarea><label><input id="useBrain" type="checkbox" checked> Use my memory</label> <button id="send">Send</button> <button type="button" id="mic">Speak</button> <button type="button" id="read">Read aloud</button><p id="answer" aria-live="polite"></p><ul id="sources"></ul><p id="tools" hidden><button type="button" id="keep">Save to memory</button> <button type="button" id="dl">Download</button></p><iframe id="preview" sandbox="allow-scripts" title="Preview" hidden></iframe></form>
+</main>
+<aside><h2>Notifications</h2><ul id="alerts"></ul><h2>Context</h2><p id="context">Select a node or a memory to inspect it.</p></aside>
+</div>
+<dialog id="pal"><input id="pq" class="full" placeholder="Jump to a section or add a task" aria-label="Command"><ul id="pl"></ul></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient("https://zxabetiighujnmfoifmx.supabase.co","sb_publishable_cvgtcuUaq3bdaJyYmOMFtg_JyVv_SjE");
+const $=id=>document.getElementById(id);
+const el=(tag,text="",props={})=>Object.assign(document.createElement(tag),{textContent:text},props);
+const box=(title,...kids)=>{const s=el("section","",{className:"panel"});s.append(el("h2",title),...kids);return s};
+const say=t=>{$("msg").textContent=t||"";clearTimeout(say.t);say.t=setTimeout(()=>$("msg").textContent="",4000)};
+const day=(d=new Date())=>d.toLocaleDateString("en-CA");
+const tags=i=>i.content.match(/#[\p{L}\p{M}\p{N}_-]+/gu)||[];
+let items=[],view="home",answer="",page="",month=new Date(),picked="",busy=false;
+const open=()=>items.filter(i=>i.kind==="task"&&!i.done);
+const due=()=>open().filter(i=>i.due&&i.due<=day());
+const views={home:["◉","Command center","#55c8ff"],chat:["✦","AI chat","#a084ff"],memory:["❖","Memory explorer","#7de0d0"],graph:["⌬","Knowledge graph","#8c9cff"],agents:["⚇","Agent control","#e08cff"],projects:["▣","Projects","#6fb4ff"],automation:["↻","Automation","#7ff0a8"],calendar:["▦","Calendar","#ffc978"],briefing:["☀","Daily briefing","#ff9f8a"],documents:["▤","Documents","#c4d0ff"],timeline:["⋮","Activity timeline","#63e6ff"]};
+let widgets={stats:true,next:true,recent:true,capture:true};
+try{Object.assign(widgets,JSON.parse(localStorage.getItem("fbWidgets")))}catch{}
+
+async function run(q){const{error}=await q;if(error){say(error.message);return false}await load();return true}
+async function load(){const{data,error}=await db.from("items").select("*").order("created_at",{ascending:false}).limit(500);if(error)return say(error.message);items=data;render()}
+const add=(content,kind="note",date=null)=>run(db.from("items").insert({content:content.slice(0,20000),kind,due:date}));
+
+function row(i){const li=el("li",i.content.length>400?i.content.slice(0,400)+"…":i.content);
+if(i.kind==="task")li.style.borderColor="var(--amber)";
+li.append(el("small",[i.kind,i.due&&"due "+i.due,i.done&&"done",i.created_at&&new Date(i.created_at).toLocaleString("en-US")].filter(Boolean).join(", ")),el("button","Inspect",{type:"button",onclick:()=>inspect(i)}));
+if(i.kind==="task"&&!i.done)li.append(el("button","Mark done",{type:"button",onclick:()=>run(db.from("items").update({done:true}).eq("id",i.id))}));
+return li}
+function list(arr,empty="Nothing here yet. Add a memory from the command center."){const u=el("ul");u.append(...arr.length?arr.map(row):[el("li",empty)]);return u}
+function inspect(i){$("context").textContent=i.content+(tags(i).length?"\n\nLinked: "+tags(i).join(" "):"")}
+function capture(){const f=el("form"),t=el("textarea","",{rows:3,required:true,placeholder:"Write a note or task. Use #tags to link projects."}),k=el("select"),d=el("input","",{type:"date"});
+t.ariaLabel="Memory";d.ariaLabel="Due date";k.ariaLabel="Type";k.append(new Option("Note","note"),new Option("Task","task"));
+f.append(t,k," ",d," ",el("button","Remember"));
+f.onsubmit=async e=>{e.preventDefault();if(await add(t.value,k.value,k.value==="task"&&d.value||null))say("Remembered")};return f}
+function ask(p,brain=true){go("chat");$("prompt").value=p;$("useBrain").checked=brain;if(!busy)$("chat").requestSubmit()}
+function grid(...kids){const g=el("div","",{className:"grid"});g.append(...kids);return g}
+function stat(n,label){const b=box(label);b.append(el("div",n,{className:"big"}));return b}
+
+const pages={
+home(){const hero=el("div","",{className:"hero panel"}),cv=el("canvas");cv.ariaLabel="Animated brain of your memories";hero.append(cv,el("p","",{id:"pick"}));brain(cv);
+const bar=el("p","Widgets: ");Object.keys(widgets).forEach(k=>{const b=el("button",(widgets[k]?"✓ ":"+ ")+k,{onclick:()=>{widgets[k]=!widgets[k];try{localStorage.setItem("fbWidgets",JSON.stringify(widgets))}catch{}render()}});bar.append(b," ")});
+const w={stats:()=>stat(open().length,"Open tasks, "+items.length+" memories"),next:()=>box("Up next",list(open().filter(i=>i.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4),"No dated tasks.")),recent:()=>box("Recent memory",list(items.slice(0,4))),capture:()=>box("Remember this",capture())};
+return[hero,bar,grid(...Object.keys(w).filter(k=>widgets[k]).map(k=>w[k]()))]},
+chat:()=>[],
+memory(){const s=$("q").value.toLowerCase();return[grid(box("Remember this",capture()),box(s?"Search results":"All memories",list(items.filter(i=>i.content.toLowerCase().includes(s)),"No matches.")))]},
+graph(){const all=[...new Set(items.flatMap(tags))],out=el("div"),cv=el("canvas"),hero=el("div","",{className:"hero panel"});hero.append(cv,el("p","",{id:"pick"}));brain(cv,all);
+return[hero,box("Connections",...all.map(t=>el("button",t,{onclick:()=>out.replaceChildren(list(items.filter(i=>tags(i).includes(t))))})),all.length?out:el("p","Add #tags to memories to grow connections."))]},
+agents(){return[grid(...[["Planner","Turns open tasks into a plan","Make a realistic plan for today from my open tasks."],["Researcher","Searches and explains","Research this topic and cite sources: "],["Builder","Makes a working web page","Create a single HTML file that "],["Tutor","Quizzes you from your notes","Quiz me on my latest notes, one question at a time."]].map(([n,d,p])=>box(n,el("p",d),el("button","Start "+n,{onclick:()=>{if(p.endsWith(" ")){go("chat");$("prompt").value=p;$("prompt").focus()}else ask(p)}})))) ]},
+projects(){const all=[...new Set(items.flatMap(tags))];if(!all.length)return[box("No projects yet",el("p","Put a tag such as #thesis in a note or task to create a project."),capture())];
+return[grid(...all.map(t=>{const m=items.filter(i=>tags(i).includes(t)),k=m.filter(i=>i.kind==="task"),n=k.filter(i=>i.done).length,p=el("progress","",{max:k.length||1,value:n});p.className="full";return box(t,el("small",n+" of "+k.length+" tasks done"),p,list(m.slice(0,5)))}))]},
+automation(){return[el("p","One tap creates a set of tasks due today."),grid(...[["Morning start",["Review today's tasks","Check Google Classroom","Pick one priority"]],["Study session",["Read lecture notes","Practice problems","Write a short summary"]],["Night review",["Mark finished tasks","Plan tomorrow"]]].map(([n,s])=>box(n,el("p",s.join(", ")),el("button","Run routine",{onclick:async e=>{e.target.disabled=true;if(await run(db.from("items").insert(s.map(content=>({content,kind:"task",due:day()})))))say(n+" added")}}))))]},
+calendar(){const y=month.getFullYear(),m=month.getMonth(),c=el("div","",{className:"cal"});
+["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(d=>c.append(el("small",d)));
+for(let n=0;n<new Date(y,m,1).getDay();n++)c.append(el("span"));
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=day(new Date(y,m,d));c.append(el("button",d,{className:items.some(i=>i.due===k)?"has":"",ariaLabel:k,onclick:()=>{picked=k;render()}}))}
+const move=n=>()=>{month=new Date(y,m+n,1);render()};
+return[grid(box(month.toLocaleDateString("en-US",{month:"long",year:"numeric"}),el("button","Previous",{onclick:move(-1)})," ",el("button","Next",{onclick:move(1)}),c),box("Tasks on "+(picked||day()),list(items.filter(i=>i.due===(picked||day())),"Free day.")))]},
+briefing(){return[grid(stat(due().length,"Due today or late"),stat(items.filter(i=>day(new Date(i.created_at))===day()).length,"Added today"),box("Needs attention",list(due(),"You are all clear.")),box("Intelligence report",el("p","Summarise your tasks and notes into a short plan."),el("button","Generate briefing",{onclick:()=>ask("Today is "+day()+". Give me a short daily briefing from my tasks and notes.")})))]},
+documents(){const f=el("input","",{type:"file",accept:".txt,.md,.csv,.json,.html,.js,.py,.c,.cpp,.java",ariaLabel:"Choose a text file"}),out=el("div");
+f.onchange=async()=>{const file=f.files[0];if(!file)return;const t=await file.text();out.replaceChildren(el("p",file.name+", "+t.length+" characters"),el("button","Summarise",{onclick:()=>ask("Summarise this document:\n\n"+t.slice(0,12000),false)})," ",el("button","Save to memory",{onclick:async()=>{if(await add(file.name+"\n\n"+t))say("Saved")}}))};
+return[box("Read a text document",el("p","Long files are cut to 12,000 characters for summaries and 20,000 when saved."),f,out)]},
+timeline:()=>[box("Everything, newest first",list(items.slice(0,100)))]
+};
+
+function go(v){view=v;render();scrollTo(0,0)}
+function render(){const[,name,color]=views[view];document.documentElement.style.setProperty("--a",color);$("title").textContent=name;$("chat").hidden=view!=="chat";
+const w=el("div","",{className:"view"});w.append(...pages[view]());$("view").replaceChildren(w);
+document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+$("alerts").replaceChildren(...due().length?due().slice(0,5).map(row):[el("li","No urgent tasks.")])}
+
+function brain(cv,labels){const g=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pts=Array.from({length:380},(_,n)=>{const y=1-2*(n+.5)/380,r=Math.sqrt(1-y*y),t=n*2.39996,f=1+.1*Math.sin(9*y)*Math.sin(7*t),x=Math.cos(t)*r;return[(x*.95+Math.sign(x)*.1)*f,y*.8*f,Math.sin(t)*r*1.12*f]});
+const links=[];pts.forEach((a,i)=>pts.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.24)links.push([i,j])}));
+let angle=.6,drag=null,seen=[];
+function draw(time){if(!cv.isConnected&&time)return;const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;
+if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);if(!still&&drag===null)angle+=busy?.012:.0025;
+const c=Math.cos(angle),s=Math.sin(angle),size=Math.min(w,h)*.42;
+const p=pts.map(([x,y,z])=>{const Z=x*s+z*c,k=3/(3.4+Z);return[w/2+(x*c-z*s)*size*k,h/2-y*size*k,k]});
+links.forEach(([i,j],n)=>{const fire=!still&&(n+Math.floor((time||0)/80))%83===0;g.strokeStyle=fire?"#fff":`rgba(125,140,255,${Math.max(.05,(p[i][2]-.65)*.6)})`;g.beginPath();g.moveTo(p[i][0],p[i][1]);g.lineTo(p[j][0],p[j][1]);g.stroke()});
+const nodes=labels||items.slice(0,70);seen=nodes.map((item,n)=>({item,q:p[(n*67)%p.length]}));
+g.shadowBlur=14;seen.forEach(({item,q})=>{g.fillStyle=g.shadowColor=labels?"#55c8ff":item.kind==="task"?"#ffc978":"#b79bff";g.beginPath();g.arc(q[0],q[1],q[2]*4.5,0,7);g.fill();if(labels&&q[2]>.9){g.fillStyle="#e9edff";g.fillText(item,q[0]+8,q[1])}});g.shadowBlur=0;
+if(cv.isConnected)requestAnimationFrame(draw)}
+cv.onpointerdown=e=>drag=e.clientX;cv.onpointermove=e=>{if(drag!==null){angle-=(e.clientX-drag)*.008;drag=e.clientX}};cv.onpointerup=cv.onpointerleave=cv.onpointercancel=()=>drag=null;
+cv.onclick=e=>{const hit=seen.find(({q})=>Math.hypot(q[0]-e.offsetX,q[1]-e.offsetY)<14);if(!hit)return;cv.nextSibling.textContent=labels?hit.item:hit.item.content;if(!labels)inspect(hit.item)};
+requestAnimationFrame(draw)}
+
+$("chat").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$("send").disabled=true;answer=page="";const prompt=$("prompt").value;
+$("answer").textContent="Thinking…";$("answer").className="busy";$("sources").replaceChildren();$("tools").hidden=$("preview").hidden=true;
+try{const{data,error}=await db.functions.invoke("assistant",{body:{prompt,useBrain:$("useBrain").checked}});
+if(error||data.error)throw new Error(error?error.message:data.error);
+answer=data.text;page=(answer.match(/```html\s*\n([\s\S]*?)```/)||[])[1]||"";
+$("answer").textContent=(data.searched?"":"(Answered without web search)\n\n")+answer;
+$("sources").replaceChildren(...(data.sources||[]).map(s=>{const li=el("li");li.append(el("a",s.title||s.uri,{href:/^https?:/.test(s.uri)?s.uri:"#",target:"_blank",rel:"noopener"}));return li}));
+$("tools").hidden=false;if(page){$("preview").srcdoc=page;$("preview").hidden=false}}
+catch(x){$("answer").textContent="Request failed: "+x.message+". Try again."}
+busy=false;$("send").disabled=false;$("answer").className=""};
+$("keep").onclick=async()=>{if(await add($("prompt").value+"\n\n"+answer))say("Saved")};
+$("dl").onclick=()=>{const a=el("a","",{href:URL.createObjectURL(new Blob([page||answer],{type:page?"text/html":"text/plain"})),download:page?"made.html":"answer.txt"});a.click()};
+$("read").onclick=()=>{if(!window.speechSynthesis)return say("Speech is not supported here");speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(answer||"Ask me something first."))};
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;$("mic").hidden=!Speech;
+$("mic").onclick=()=>{const r=new Speech();r.lang="en-US";r.onresult=e=>$("prompt").value+=e.results[0][0].transcript;r.onerror=e=>say("Voice error: "+e.error);say("Listening…");r.start()};
+
+Object.entries(views).forEach(([k,[icon,name]])=>{const b=el("button",icon,{title:name,ariaLabel:name,onclick:()=>go(k)});b.dataset.v=k;b.append(el("span",name));$("nav").append(b)});
+$("fold").onclick=()=>$("nav").classList.toggle("mini");
+$("q").oninput=()=>{view="memory";render()};
+function palette(){const s=$("pq").value.trim(),hits=Object.entries(views).filter(([,v])=>v[1].toLowerCase().includes(s.toLowerCase())).map(([k,v])=>el("button",v[1],{className:"full",onclick:()=>{$("pal").close();go(k)}}));
+if(s)hits.push(el("button","Add task: "+s,{className:"full",onclick:async()=>{$("pal").close();if(await add(s,"task"))say("Task added")}}),el("button","Ask AI: "+s,{className:"full",onclick:()=>{$("pal").close();ask(s)}}));$("pl").replaceChildren(...hits)}
+function openPal(){if($("app").hidden||$("pal").open)return;$("pq").value="";palette();$("pal").showModal()}
+$("cmd").onclick=openPal;$("pq").oninput=palette;$("pq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("pl").querySelector("button")?.click()}};
+$("pal").onclick=e=>{if(e.target===$("pal"))$("pal").close()};
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPal()}});
+function show(session){$("login").hidden=!!session;$("app").hidden=!session;if(session){render();load()}else items=[]}
+db.auth.getSession().then(r=>show(r.data.session));
+$("login").onsubmit=async e=>{e.preventDefault();const r=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(r.error)return say(r.error.message);show(r.data.session)};
+$("out").onclick=async()=>{await db.auth.signOut();location.reload()};
+</script>
+</html>
