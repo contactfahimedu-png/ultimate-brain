@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahim The Ultimate Brain</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1fb;--card:#fff;--ink:#182044;--soft:#5d668c;--accent:#4a3fd0}
+@media(prefers-color-scheme:dark){:root{--bg:#12142b;--card:#1d2040;--ink:#eceeff;--soft:#a3a9d0;--accent:#a79cff}}
+body{margin:0 auto;max-width:40rem;padding:1.5rem;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+input,textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:.6rem;box-sizing:border-box}
+textarea,#q,#login input{width:100%;margin-bottom:.5rem}
+button{cursor:pointer;border-color:var(--accent);color:var(--accent)}
+li{background:var(--card);border-left:4px solid var(--accent);padding:.6rem .8rem;margin:.5rem 0;list-style:none;white-space:pre-wrap;overflow-wrap:anywhere}
+ul{padding:0} small{color:var(--soft);display:block}
+</style>
+<h1>Fahim The Ultimate Brain</h1>
+<form id="login" hidden>
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="pass" type="password" placeholder="Password" required>
+  <button>Log in</button>
+</form>
+<main id="app" hidden>
+  <form id="add">
+    <textarea id="text" rows="3" placeholder="What should I remember?" required></textarea>
+    <select id="kind"><option value="note">Note</option><option value="task">Task</option></select>
+    <input id="due" type="date" aria-label="Due date">
+    <button>Save</button>
+  </form>
+  <p><input id="q" placeholder="Search"></p>
+  <ul id="list"></ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// The publishable key is safe in a browser; the secret key is NOT.
+const URL_ = "https://zxabetiighujnmfoifmx.supabase.co", KEY = "sb_publishable_cvgtcuUaq3bdaJyYmOMFtg_JyVv_SjE";
+const db = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+const check = r => { if (r.error) alert(r.error.message); return r; };
+
+async function load() {
+  const q = $("q").value.replace(/[\\%_]/g, "\\$&");
+  const { data } = check(await db.from("items").select("*").ilike("content", `%${q}%`)
+    .order("created_at", { ascending: false }).limit(50));
+  $("list").replaceChildren(...(data || []).map(i => {
+    const li = document.createElement("li"), info = document.createElement("small");
+    li.textContent = i.content;
+    info.textContent = i.kind + (i.due ? ", due " + i.due : "") + (i.done ? ", done" : "");
+    li.append(info);
+    if (i.kind === "task" && !i.done) {
+      const b = document.createElement("button");
+      b.textContent = "Mark done";
+      b.onclick = async () => { check(await db.from("items").update({ done: true }).eq("id", i.id)); load(); };
+      li.append(b);
+    }
+    return li;
+  }));
+}
+function show(session) {
+  $("login").hidden = !!session;
+  $("app").hidden = !session;
+  if (session) load();
+}
+db.auth.getSession().then(r => show(r.data.session));
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const r = check(await db.auth.signInWithPassword({ email: $("email").value, password: $("pass").value }));
+  if (!r.error) show(r.data.session);
+};
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  const r = check(await db.from("items").insert({ content: $("text").value, kind: $("kind").value,
+    due: $("kind").value === "task" && $("due").value || null }));
+  if (!r.error) { $("add").reset(); load(); }
+};
+$("q").oninput = load;
+</script>
+</html>
